@@ -1,0 +1,80 @@
+/* static/style.css */
+
+/* Base body styling */
+body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #0f0f12;
+    color: #eaeaea;
+    margin: 0;
+    padding: 20px;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start; /* lobby/admin pages stack content */
+  }
+  
+  /* Container for centered content */
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  
+  /* Card styling */
+  .card {
+    background: #1a1a1f;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a33;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  /* Inputs and buttons */
+  input, button {
+    padding: 10px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    border: 1px solid #3a3a44;
+    background: #121217;
+    color: #ddd;
+    font-size: calc(0.9rem + 0.3vw); /* responsive text */
+  }
+  
+  button {
+    cursor: pointer;
+    background: #3b82f6;
+    border: none;
+    color: white;
+  }
+  
+  /* Full‑screen image (role card) */
+  img#card {
+    width: 100vw;
+    height: 100vh;
+    object-fit: contain; /* keeps full image visible */
+    cursor: pointer;
+  }
+  
+  /* Responsive text scaling */
+  h1, h2, p, label {
+    font-size: calc(1rem + 0.5vw);
+  }
+  
+  /* Media queries for finer control */
+  @media (max-width: 768px) {
+    body {
+      padding: 10px;
+    }
+    .container {
+      max-width: 100%;
+    }
+    input, button {
+      width: 100%;
+      margin-right: 0;
+    }
+  }

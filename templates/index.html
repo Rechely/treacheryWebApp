@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Treachery App</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Treachery</h1>
+
+    <section class="card">
+      <h2>Create game (admin)</h2>
+      <input id="maxPlayers" type="number" min="2" placeholder="Number of players">
+      <button onclick="createGame()">Create</button>
+      <div id="createResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>Join game</h2>
+      <input id="joinCode" type="text" placeholder="Game code (e.g., ABC123)">
+      <input id="playerName" type="text" placeholder="Your name">
+      <button onclick="joinGame()">Join</button>
+      <div id="joinResult"></div>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

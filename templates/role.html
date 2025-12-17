@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Votre rôle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <img id="card" src="/static/card_back.png" alt="Carte de rôle">
+
+  <script>
+    const code = "{{ code }}";
+    const playerKey = `player_id_${code}`;
+    const playerId = localStorage.getItem(playerKey);
+
+    let hidden = true;
+    let roleImg = null;
+
+    async function loadRole() {
+      try {
+        const res = await fetch(`/get_role/${code}/${playerId}`);
+        const data = await res.json();
+        if (data.role) {
+          roleImg = `/static/roles/${data.role}`;
+          console.log("Fetched role:", data.role, "Resolved path:", roleImg);
+          document.getElementById("card").src = "/static/card_back.png";
+        } else {
+          console.warn("Role not assigned yet:", data.error);
+          document.getElementById("card").src = "/static/card_back.png";
+        }
+      } catch (err) {
+        console.error("Error loading role:", err);
+      }
+    }
+
+    document.getElementById("card").addEventListener("click", () => {
+      if (!roleImg) {
+        console.warn("Role image not loaded yet.");
+        return;
+      }
+      hidden = !hidden;
+      document.getElementById("card").src = hidden ? "/static/card_back.png" : roleImg;
+    });
+
+    loadRole();
+  </script>
+</body>
+</html>

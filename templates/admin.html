@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin lobby</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Admin lobby</h1>
+    <p><strong>Code:</strong> <span id="code"></span></p>
+    <p><strong>Players:</strong> <span id="playersCount"></span> / <span id="max"></span></p>
+    <ul id="playersList"></ul>
+
+    <button id="startBtn" disabled>Start game</button>
+    <p id="startStatus"></p>
+  </div>
+
+  <script>
+    const code = "{{ code }}";
+    document.getElementById("code").textContent = code;
+
+    const adminTokenKey = `admin_token_${code}`;
+    const storedAdminToken = localStorage.getItem(adminTokenKey);
+    // If user opened admin page without a token, they likely came from a fresh tab;
+    // this page still shows lobby but can't start game unless token exists.
+
+    async function refreshStatus() {
+      const res = await fetch(`/game_status/${code}`);
+      const data = await res.json();
+      document.getElementById("max").textContent = data.max_players;
+      document.getElementById("playersCount").textContent = data.players.length;
+
+      const list = document.getElementById("playersList");
+      list.innerHTML = "";
+      data.players.forEach(p => {
+        const li = document.createElement("li");
+        li.textContent = `${p.name}`;
+        list.appendChild(li);
+      });
+
+      const canStart = storedAdminToken && (data.players.length === data.max_players) && !data.started;
+      document.getElementById("startBtn").disabled = !canStart;
+
+      if (data.started) {
+        document.getElementById("startStatus").textContent = "Game started!";
+      }
+    }
+
+    document.getElementById("startBtn").addEventListener("click", async () => {
+      const adminToken = localStorage.getItem(adminTokenKey);
+      const res = await fetch(`/start_game/${code}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ admin_token: adminToken })
+      });
+      const data = await res.json();
+      if (data.status === "started") {
+        document.getElementById("startStatus").textContent = "Game started!";
+      } else {
+        document.getElementById("startStatus").textContent = data.error || "Error";
+      }
+      refreshStatus();
+    });
+
+    setInterval(refreshStatus, 1500);
+    refreshStatus();
+  </script>
+</body>
+</html>
