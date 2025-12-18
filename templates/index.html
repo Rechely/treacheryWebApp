@@ -11,6 +11,7 @@
 
     <section class="card">
       <h2>Create game (admin)</h2>
+      <input id="adminName" type="text" placeholder="Admin player name" required>
       <input id="maxPlayers" type="number" min="2" placeholder="Number of players">
       <button onclick="createGame()">Create</button>
       <div id="createResult"></div>
@@ -22,6 +23,12 @@
       <input id="playerName" type="text" placeholder="Your name">
       <button onclick="joinGame()">Join</button>
       <div id="joinResult"></div>
+    </section>
+
+    <section class="card" id="rejoinSection" style="display:none;">
+      <h2>Rejoin last game</h2>
+      <button id="rejoinBtn"></button>
+      <div id="rejoinMsg" class="hint"></div>
     </section>
   </div>
 

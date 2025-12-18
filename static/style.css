@@ -78,3 +78,9 @@ body {
       margin-right: 0;
     }
   }
+
+  .hint {
+    margin-top: 8px;
+    font-size: calc(0.9rem + 0.3vw);
+    color: #ccc;
+  }

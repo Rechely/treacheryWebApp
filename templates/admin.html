@@ -14,6 +14,9 @@
 
     <button id="startBtn" disabled>Start game</button>
     <p id="startStatus"></p>
+
+    <!-- 🔙 Back button -->
+    <button id="backBtn">← Back</button>
   </div>
 
   <script>
@@ -22,8 +25,6 @@
 
     const adminTokenKey = `admin_token_${code}`;
     const storedAdminToken = localStorage.getItem(adminTokenKey);
-    // If user opened admin page without a token, they likely came from a fresh tab;
-    // this page still shows lobby but can't start game unless token exists.
 
     async function refreshStatus() {
       const res = await fetch(`/game_status/${code}`);
@@ -35,7 +36,7 @@
       list.innerHTML = "";
       data.players.forEach(p => {
         const li = document.createElement("li");
-        li.textContent = `${p.name}`;
+        li.textContent = `${p.name}${p.is_admin ? " (Admin)" : ""}`;
         list.appendChild(li);
       });
 
@@ -61,6 +62,11 @@
         document.getElementById("startStatus").textContent = data.error || "Error";
       }
       refreshStatus();
+    });
+
+    // 🔙 Back button logic
+    document.getElementById("backBtn").addEventListener("click", () => {
+      window.location.href = "/role"; // route back to role selection
     });
 
     setInterval(refreshStatus, 1500);

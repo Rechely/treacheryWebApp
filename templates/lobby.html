@@ -12,12 +12,22 @@
     <p>Waiting for game to start...</p>
     <p><strong>Players:</strong> <span id="playersCount"></span> / <span id="max">{{ max_players }}</span></p>
     <ul id="playersList"></ul>
+
+    <!-- Bouton Start game (visible uniquement pour l'admin) -->
+    <button id="startBtn" disabled style="display:none;">Start game</button>
+    <p id="startStatus"></p>
+
+    <!-- Bouton Retour -->
+    <button id="backBtn">← Back</button>
   </div>
 
   <script>
     const code = "{{ code }}";
     const playerKey = `player_id_${code}`;
     const playerId = localStorage.getItem(playerKey);
+    const adminTokenKey = `admin_token_${code}`;
+    const storedAdminToken = localStorage.getItem(adminTokenKey);
+    const lastRole = localStorage.getItem("lastRole");
 
     async function refreshStatus() {
       const res = await fetch(`/game_status/${code}`);
@@ -29,14 +39,50 @@
       list.innerHTML = "";
       data.players.forEach(p => {
         const li = document.createElement("li");
-        li.textContent = p.name;
+        // ✅ Ajout de "(Admin)" si le joueur est admin
+        li.textContent = `${p.name}${p.is_admin ? " (Admin)" : ""}`;
         list.appendChild(li);
       });
 
+      // Affiche le bouton Start uniquement si admin
+      if (storedAdminToken) {
+        document.getElementById("startBtn").style.display = "inline-block";
+        const canStart = (data.players.length === data.max_players) && !data.started;
+        document.getElementById("startBtn").disabled = !canStart;
+      }
+
+      // Redirection vers la page de rôle si la partie est lancée
       if (data.started && playerId) {
         window.location.href = `/role/${code}`;
       }
     }
+
+    // Action du bouton Start game
+    document.getElementById("startBtn").addEventListener("click", async () => {
+      const adminToken = localStorage.getItem(adminTokenKey);
+      const res = await fetch(`/start_game/${code}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ admin_token: adminToken })
+      });
+      const data = await res.json();
+      if (data.status === "started") {
+        document.getElementById("startStatus").textContent = "Game started!";
+        // ✅ Redirige aussi l'admin vers sa page de rôle
+        window.location.href = `/role/${code}`;
+      } else {
+        document.getElementById("startStatus").textContent = data.error || "Error";
+      }
+    });
+
+    // Bouton Retour intelligent
+    document.getElementById("backBtn").addEventListener("click", () => {
+      if (lastRole === "admin") {
+        window.location.href = `/admin/${code}`;
+      } else {
+        window.location.href = `/lobby/${code}`;
+      }
+    });
 
     setInterval(refreshStatus, 1500);
     refreshStatus();

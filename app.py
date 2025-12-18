@@ -30,6 +30,8 @@ class Player:
     id: str
     name: str
     role: Optional[str] = None
+    is_admin: bool = False
+
 
 @dataclass
 class Game:
@@ -50,14 +52,27 @@ def index():
 def create_game():
     data = request.get_json(silent=True) or request.form
     max_players = int(data.get("max_players", "0"))
+    admin_name = data.get("admin_name", "").strip()
+
     if max_players < 2:
         return jsonify({"error": "min 2 players"}), 400
+    if not admin_name:
+        return jsonify({"error": "admin name required"}), 400
 
     code = generate_game_code()
     game = Game(code=code, max_players=max_players)
+
+    # Add admin as a player
+    admin_player = Player(id=str(uuid.uuid4()), name=admin_name, is_admin=True)
+    game.players.append(admin_player)
+
     GAMES[code] = game
 
-    return jsonify({"game_code": code, "admin_token": game.admin_token})
+    return jsonify({
+        "game_code": code,
+        "admin_token": game.admin_token,
+        "player_id": admin_player.id
+    })
 
 @app.route("/admin/<code>")
 def admin_lobby(code):
@@ -123,21 +138,33 @@ def join_game(code):
     if not name:
         return jsonify({"error": "name required"}), 400
 
-    if game.started:
+    # Try to find existing player by ID first
+    player_id = data.get("player_id")
+    existing = None
+    if player_id:
+        existing = next((p for p in game.players if p.id == player_id), None)
+
+    # Optional fallback: find by name if no player_id provided
+    if not existing and not player_id:
+        existing = next((p for p in game.players if p.name == name), None)
+
+    # If game already started:
+    # - allow rejoin only if the player already exists (by id or name fallback)
+    # - block brand new players
+    if game.started and not existing:
         return jsonify({"error": "game already started"}), 400
 
+    # Handle rejoin (update name if provided, keep id)
+    if existing:
+        existing.name = name or existing.name
+        return jsonify({"status": "rejoined", "player_id": existing.id})
+
+    # Otherwise, normal join if not started and not full
     if len(game.players) >= game.max_players:
         return jsonify({"error": "game full"}), 400
 
-    player_id = data.get("player_id")
-    if player_id:
-        existing = next((p for p in game.players if p.id == player_id), None)
-        if existing:
-            existing.name = name
-            return jsonify({"status": "rejoined", "player_id": existing.id})
-
     pid = str(uuid.uuid4())
-    game.players.append(Player(id=pid, name=name))
+    game.players.append(Player(id=pid, name=name, is_admin=False))
     return jsonify({"status": "joined", "player_id": pid})
 
 @app.route("/game_status/<code>", methods=["GET"])
@@ -150,7 +177,7 @@ def game_status(code):
         "code": game.code,
         "started": game.started,
         "max_players": game.max_players,
-        "players": [{"id": p.id, "name": p.name} for p in game.players],
+        "players": [{"id": p.id, "name": p.name, "is_admin": p.is_admin} for p in game.players],
     })
 
 @app.route("/get_role/<code>/<player_id>", methods=["GET"])
